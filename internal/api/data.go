@@ -460,6 +460,19 @@ func ReRunRun(repo string, runId string) error {
 	return err
 }
 
+func ReRunFailedJobs(repo string, runId string) error {
+	client, err := gh.DefaultRESTClient()
+	if err != nil {
+		return err
+	}
+
+	body := strings.NewReader("")
+	res := struct{}{}
+
+	err = client.Post(fmt.Sprintf("repos/%s/actions/runs/%s/rerun-failed-jobs", repo, runId), body, res)
+	return err
+}
+
 type PR struct {
 	Title      string
 	Number     int

@@ -581,6 +581,31 @@ func (m *model) rerunRun(runId string) []tea.Cmd {
 	return cmds
 }
 
+type reRunFailedJobsMsg struct {
+	runId string
+	err   error
+}
+
+func (m *model) rerunFailedJobs(runId string) []tea.Cmd {
+	cmds := make([]tea.Cmd, 0)
+	ri := m.getRunItemById(runId)
+	if ri == nil {
+		return cmds
+	}
+
+	commits := m.prWithChecks.Commits.Nodes
+	if len(commits) > 0 {
+		commits[0].Commit.StatusCheckRollup.State = api.CommitStatePending
+	}
+	ri.run.Event = "manual rerun (failed)"
+	ri.run.Bucket = data.CheckBucketPending
+
+	cmds = append(cmds, ri.Tick(), func() tea.Msg {
+		return reRunFailedJobsMsg{runId: runId, err: api.ReRunFailedJobs(m.repo, runId)}
+	})
+	return cmds
+}
+
 type prFetchedMsg struct {
 	pr  api.PR
 	err error
