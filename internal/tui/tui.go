@@ -354,6 +354,18 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.lastFetched = time.Now()
 		cmds = append(cmds, m.fetchPRChecksWithInterval())
 
+	case reRunFailedJobsMsg:
+		if msg.err != nil {
+			log.Error("error rerunning failed jobs", "runId", msg.runId, "err", msg.err)
+		}
+		ri := m.getRunItemById(msg.runId)
+		if ri == nil {
+			break
+		}
+
+		m.lastFetched = time.Now()
+		cmds = append(cmds, m.fetchPRChecksWithInterval())
+
 	case tea.WindowSizeMsg:
 		log.Info("window size changed", "width", msg.Width, "height", msg.Height)
 		m.width = msg.Width
@@ -454,6 +466,19 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 				cmds = append(cmds, m.rerunJob(rid, ji.job.Id)...)
 			}
+		}
+
+		if key.Matches(msg, rerunFailedKey) {
+			if m.focusedPane != PaneRuns && m.focusedPane != PaneJobs &&
+				m.focusedPane != PaneChecks {
+				break
+			}
+
+			ri := m.getSelectedRunItem()
+			if ri == nil {
+				break
+			}
+			cmds = append(cmds, m.rerunFailedJobs(ri.run.Id)...)
 		}
 
 		if key.Matches(msg, helpKey) {
