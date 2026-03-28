@@ -104,8 +104,8 @@ var (
 	)
 
 	rerunFailedKey = key.NewBinding(
-		key.WithKeys("ctrl+f"),
-		key.WithHelp("ctrl+f", "rerun failed jobs"),
+		key.WithKeys("ctrl+shift+r"),
+		key.WithHelp("ctrl+shift+r", "rerun failed jobs"),
 	)
 
 	helpKey = key.NewBinding(
